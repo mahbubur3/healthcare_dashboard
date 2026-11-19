@@ -2,7 +2,6 @@ import csv
 import os
 from datetime import datetime
 
-
 DEFAULT_FILE = os.path.join("data", "healthcare_dataset.csv")
 
 
@@ -20,11 +19,8 @@ VALID_TEST_RESULTS = ["Normal", "Abnormal", "Inconclusive"]
 
 
 DATE_FORMATS = ["%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y"]
-
 MIN_AGE = 0
 MAX_AGE = 120
-
-
 ENCODINGS_TO_TRY = ["utf-8", "cp1252"]
 
 
@@ -169,9 +165,7 @@ def add_issue(issues, row_num, column, raw_value, problem, kind="invalid"):
 def clean_record(raw, row_num, issues):
     """Cleans one row. Returns a new dictionary and adds any problems
     to the issues list. row_num is the line number in the file."""
-
     record = {}
-
     record["Patient ID"] = f"P{row_num - 1:04d}"
 
     record["Name"] = clean_name(raw.get("Name"))
@@ -253,8 +247,6 @@ def load_dataset(file_path=DEFAULT_FILE):
 
     # start at 2 because line 1 is the header
     for row_num, raw in enumerate(raw_rows, start=2):
-
-
         if all(is_blank(v) for v in raw.values()):
             add_issue(issues, row_num, "-", "", "empty row - skipped")
             continue
