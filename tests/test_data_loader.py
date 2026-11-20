@@ -24,7 +24,6 @@ def make_temp_csv(text, encoding="utf-8"):
 
 
 class TestCleaningFunctions(unittest.TestCase):
-
     def test_age_valid(self):
         self.assertEqual(dl.clean_age("45"), 45)
         self.assertEqual(dl.clean_age(" 30 "), 30)
@@ -65,7 +64,6 @@ class TestCleaningFunctions(unittest.TestCase):
 
 
 class TestFileErrors(unittest.TestCase):
-
     def test_missing_file(self):
         with self.assertRaises(FileNotFoundError):
             dl.read_csv_file("does_not_exist.csv")
@@ -105,7 +103,6 @@ class TestFileErrors(unittest.TestCase):
 
 
 class TestLoadDataset(unittest.TestCase):
-
     def test_good_row(self):
         path = make_temp_csv(HEADER + GOOD_ROW)
         records, issues, info = dl.load_dataset(path)
