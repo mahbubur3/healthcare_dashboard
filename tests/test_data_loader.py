@@ -54,6 +54,11 @@ class TestCleaningFunctions(unittest.TestCase):
     def test_name_casing(self):
         self.assertEqual(dl.clean_name("LesLie TErRy"), "Leslie Terry")
 
+    def test_hospital_trailing_and(self):
+        self.assertEqual(dl.clean_hospital("Sons Rich and"), "Sons Rich")
+        self.assertEqual(dl.clean_hospital("Nelson Walker Myers, and"), "Nelson Walker Myers")
+        self.assertEqual(dl.clean_hospital("Powers Miller, and Flores"), "Powers Miller, and Flores")
+
     def test_hospital_cleanup(self):
         self.assertEqual(dl.clean_hospital("and Garcia Morris Cunningham,"), "Garcia Morris Cunningham")
         self.assertEqual(dl.clean_hospital("Kim Inc"), "Kim Inc")

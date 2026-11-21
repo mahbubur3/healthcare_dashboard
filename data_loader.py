@@ -142,9 +142,16 @@ def clean_text(value):
 def clean_hospital(value):
     if is_blank(value):
         return None
-    name = value.strip().strip(",").strip()
-    if name.lower().startswith("and "):
-        name = name[4:]
+    
+    name = value.strip()
+    old_name = ""
+    while name != old_name:
+        old_name = name
+        name = name.strip().strip(",").strip()
+        if name.lower().startswith("and "):
+            name = name[4:]
+        if name.lower().endswith(" and"):
+            name = name[:-4]
     return name
 
 
