@@ -25,9 +25,6 @@ ENCODINGS_TO_TRY = ["utf-8", "cp1252"]
 
 
 def read_csv_file(file_path):
-    """Reads the CSV and returns (list of row dictionaries, encoding used).
-    Raises an error with a clear message if something goes wrong."""
-
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"Could not find the file: {file_path}")
 
@@ -163,8 +160,6 @@ def add_issue(issues, row_num, column, raw_value, problem, kind="invalid"):
 
 
 def clean_record(raw, row_num, issues):
-    """Cleans one row. Returns a new dictionary and adds any problems
-    to the issues list. row_num is the line number in the file."""
     record = {}
     record["Patient ID"] = f"P{row_num - 1:04d}"
 
@@ -205,7 +200,6 @@ def clean_record(raw, row_num, issues):
     if record["Billing Amount"] is None:
         add_issue(issues, row_num, "Billing Amount", raw.get("Billing Amount"), "missing or not a number")
     elif record["Billing Amount"] < 0:
-        # a bill can't really be negative so I don't use it in billing stats
         add_issue(issues, row_num, "Billing Amount", raw["Billing Amount"],
                   "negative amount - excluded from billing analysis")
         record["Billing Amount"] = None
@@ -234,12 +228,7 @@ def clean_record(raw, row_num, issues):
 
 # main loading function 
 def load_dataset(file_path=DEFAULT_FILE):
-    """Loads and cleans the whole file.
-    Returns (records, issues, info) where info is a dictionary
-    with details about the file."""
-
     raw_rows, encoding = read_csv_file(file_path)
-
     records = []
     issues = []
     seen = set()

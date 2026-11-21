@@ -17,7 +17,6 @@ STAY_BANDS = [
 
 # length of stay
 def length_of_stay(record):
-    """Days between admission and discharge. None if a date is missing."""
     admit = record["Date of Admission"]
     discharge = record["Discharge Date"]
     if admit is None or discharge is None:
@@ -26,10 +25,6 @@ def length_of_stay(record):
 
 
 def billing_per_day(record):
-    """Bill divided by days stayed.
-    A same-day stay (0 days) would divide by zero, so I count it as 1 day
-    because the patient still used the hospital that day.
-    (There aren't any 0-day stays in this file but another file might have them)"""
     stay = record["Length of Stay"]
     bill = record["Billing Amount"]
     if stay is None or bill is None:
@@ -48,9 +43,6 @@ def get_stay_band(days):
 
 
 def add_derived_fields(records):
-    """Adds the new calculated columns to every record.
-    I do this once after loading so the other functions (and the export
-    later) can just use record["Length of Stay"] like a normal column."""
     for record in records:
         record["Length of Stay"] = length_of_stay(record)
         record["Billing per Day"] = billing_per_day(record)
@@ -64,12 +56,6 @@ def stay_stats(records):
 
 #grouping
 def group_stats(records, group_column, value_column):
-    """Splits the records into groups and works out stats for each group.
-    e.g. group_stats(records, "Medical Condition", "Length of Stay")
-    Returns a dictionary: {"Cancer": {"count":.., "mean":.., ...}, ...}
-
-    I wrote this one general function instead of separate ones for
-    stay-by-condition, bill-by-condition, bill-by-admission-type etc."""
     groups = {}
     for record in records:
         value = record[value_column]
@@ -89,16 +75,12 @@ def group_stats(records, group_column, value_column):
 
 
 def sorted_by_mean(group_result):
-    """Turns the group_stats dictionary into a list sorted highest mean first."""
     items = list(group_result.items())
     items.sort(key=lambda item: item[1]["mean"], reverse=True)
     return items
 
 
 def two_way_average(records, row_column, col_column, value_column):
-    """Average of one value split by two categories.
-    e.g. average stay for each condition AND admission type.
-    Returns table[row][col] = average (or None if there are no records)"""
     sums = {}
     counts = {}
     rows = []
@@ -128,8 +110,6 @@ def two_way_average(records, row_column, col_column, value_column):
 
 
 def find_extremes(table):
-    """Finds the highest and lowest cell in a two_way_average table.
-    Returns ((row, col, value), (row, col, value))"""
     cells = []
     for r in table:
         for c in table[r]:
@@ -142,8 +122,6 @@ def find_extremes(table):
 
 
 def stay_band_counts(records, column=None):
-    """How many patients are in each stay band.
-    If a column is given, it splits by that too (e.g. by admission type)."""
     if column is None:
         counts = {}
         for label, low, high in STAY_BANDS:
@@ -174,9 +152,6 @@ def admissions_by_year(records):
 
 
 def admissions_by_month(records):
-    """Timeline - counts for every month like '2019-05', '2019-06' ...
-    Months with no admissions are included as 0 so a line chart
-    doesn't skip over them."""
     dates = get_values(records, "Date of Admission")
     if not dates:
         return {}
@@ -202,8 +177,6 @@ def admissions_by_month(records):
 
 
 def months_covered_per_year(records):
-    """How many months of data each year actually has.
-    2019 starts in May and 2024 stops in May, so they're not full years."""
     months = {}
     for key in admissions_by_month(records):
         year = int(key[:4])
@@ -212,9 +185,6 @@ def months_covered_per_year(records):
 
 
 def yearly_monthly_average(records):
-    """Admissions per month for each year. This is fairer than the yearly
-    total because 2019 and 2024 are partial years.
-    Returns a list of (year, total, months covered, average per month, partial?)"""
     totals = admissions_by_year(records)
     months = months_covered_per_year(records)
     result = []
@@ -225,8 +195,6 @@ def yearly_monthly_average(records):
 
 
 def admissions_by_month_name(records):
-    """Adds up all the Januaries, all the Februaries etc. to look for
-    seasonal patterns."""
     counts = {name: 0 for name in MONTH_NAMES}
     for d in get_values(records, "Date of Admission"):
         counts[MONTH_NAMES[d.month - 1]] += 1
@@ -241,9 +209,6 @@ def admissions_by_weekday(records):
 
 
 def yearly_trend_by(records, column):
-    """Admissions per year split by a category (e.g. admission type),
-    so I can see if one type changes over time.
-    Returns table[year][category] = count"""
     table = {}
     for record in records:
         d = record["Date of Admission"]
@@ -258,16 +223,12 @@ def yearly_trend_by(records, column):
 
 # filtering
 def filter_by(records, column, value):
-    """Keeps only records where column == value. 'All' keeps everything
-    (so a dropdown in the dashboard can have an 'All' option)."""
     if value is None or value == "All":
         return records
     return [r for r in records if r[column] == value]
 
 
 def parse_date_input(text):
-    """Turns what the user typed (dd/mm/yyyy) into a date.
-    Empty -> None. Raises ValueError with a clear message if it's wrong."""
     text = text.strip()
     if text == "":
         return None
@@ -279,8 +240,6 @@ def parse_date_input(text):
 
 
 def filter_by_date_range(records, start=None, end=None):
-    """Keeps admissions between start and end (both included).
-    Leaving one out means no limit on that side."""
     if start is not None and end is not None and start > end:
         raise ValueError("The start date must be before the end date")
 

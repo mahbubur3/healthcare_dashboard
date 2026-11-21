@@ -14,7 +14,6 @@ AGE_GROUPS = [
 
 
 def get_values(records, column):
-    """Returns all the values in one column, leaving out the missing ones (None)."""
     values = []
     for record in records:
         if record[column] is not None:
@@ -29,8 +28,6 @@ def percent(part, whole):
 
 
 def number_stats(values):
-    """Works out the usual statistics for a list of numbers.
-    I made this one function so age and billing don't repeat the same code."""
     if len(values) == 0:
         return None
 
@@ -57,7 +54,6 @@ def count_records(records):
 
 
 def count_complete_records(records):
-    """Counts records that have no missing values at all."""
     complete = 0
     for record in records:
         if None not in record.values() and "Unknown" not in record.values():
@@ -100,8 +96,6 @@ def age_group_counts(records):
 
 # frequency analysis
 def frequency(records, column):
-    """How many times each value appears in a column, most common first.
-    Returns a list of (value, count, percent)."""
     counter = Counter()
     for record in records:
         counter[record[column]] += 1
@@ -114,8 +108,6 @@ def frequency(records, column):
 
 
 def cross_count(records, row_column, col_column):
-    """Counts two columns together, e.g. condition vs test result.
-    Gives back a nested dictionary like table["Diabetes"]["Normal"] = 30"""
     table = {}
     for record in records:
         row_value = record[row_column]
@@ -138,8 +130,6 @@ def billing_stats(records):
 
 
 def average_billing_by(records, column):
-    """Average bill for each value of a column, e.g. by insurance provider.
-    Returns a list of (value, average, number of bills), highest first."""
     groups = {}
     for record in records:
         if record["Billing Amount"] is None:
@@ -159,14 +149,10 @@ def average_billing_by(records, column):
 
 # test results
 def test_result_stats(records):
-    """Counts and percentages for Normal / Abnormal / Inconclusive."""
     return frequency(records, "Test Results")
 
 
 def abnormal_rate_by(records, column):
-    """For each value in a column, what % of test results were Abnormal.
-    e.g. abnormal_rate_by(records, "Medical Condition")
-    Returns a list of (value, abnormal count, total, percent), highest % first."""
     table = cross_count(records, column, "Test Results")
     result = []
     for value, results in table.items():
@@ -179,11 +165,7 @@ def abnormal_rate_by(records, column):
 
 
 # patient search 
-def search_patients(records, name="", patient_id="", condition="",
-                    min_age=None, max_age=None, test_result=""):
-    """Searches the records. Any search box left empty is ignored,
-    so you can search by one thing or combine them.
-    Name search is partial and not case sensitive ("smi" finds "Smith")."""
+def search_patients(records, name="", patient_id="", condition="", min_age=None, max_age=None, test_result=""):
 
     if min_age is not None and max_age is not None and min_age > max_age:
         raise ValueError("Minimum age can't be bigger than maximum age")
@@ -203,7 +185,6 @@ def search_patients(records, name="", patient_id="", condition="",
             continue
         if test_result and record["Test Results"].lower() != test_result:
             continue
-        # for the age checks, a missing age can't match an age search
         if min_age is not None and (record["Age"] is None or record["Age"] < min_age):
             continue
         if max_age is not None and (record["Age"] is None or record["Age"] > max_age):
@@ -214,8 +195,6 @@ def search_patients(records, name="", patient_id="", condition="",
 
 
 def parse_age_input(text):
-    """Turns what the user typed into an age number.
-    Empty box -> None (means 'no limit'). Raises ValueError if it's not valid."""
     text = text.strip()
     if text == "":
         return None
