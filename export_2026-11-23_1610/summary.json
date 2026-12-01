@@ -1,0 +1,126 @@
+{
+  "export details": {
+    "filters": "Condition: Cancer | Gender: Male",
+    "records": 40,
+    "note": "This data is synthetic. Results are patterns in this dataset only - they are not medical advice or medical conclusions."
+  },
+  "results": {
+    "record counts": {
+      "records": 40,
+      "complete records": 40
+    },
+    "age": {
+      "count": 40,
+      "mean": 50.8,
+      "median": 50.0,
+      "min": 18,
+      "max": 85,
+      "range": 67,
+      "std_dev": 20.86,
+      "mode": [
+        43
+      ]
+    },
+    "length of stay (days)": {
+      "count": 40,
+      "mean": 14.95,
+      "median": 13.0,
+      "min": 2,
+      "max": 28,
+      "range": 26,
+      "std_dev": 7.79
+    },
+    "billing (GBP)": {
+      "count": 40,
+      "mean": 26267.27,
+      "median": 26777.51,
+      "min": 1586.48,
+      "max": 50332.93,
+      "range": 48746.45,
+      "std_dev": 15054.57,
+      "total": 1050690.95,
+      "missing": 0
+    },
+    "patients by condition": {
+      "Cancer": 40
+    },
+    "patients by admission type": {
+      "Elective": 18,
+      "Urgent": 12,
+      "Emergency": 10
+    },
+    "patients by gender": {
+      "Male": 40
+    },
+    "test results (%)": {
+      "Abnormal": 40.0,
+      "Normal": 37.5,
+      "Inconclusive": 22.5
+    },
+    "abnormal test results by condition (%)": {
+      "Cancer": 40.0
+    },
+    "average stay by condition (days)": {
+      "Cancer": 14.95
+    },
+    "average bill by condition (GBP)": {
+      "Cancer": 26267.27
+    },
+    "average bill per day by condition (GBP)": {
+      "Cancer": 2401.21
+    },
+    "admissions per month by year": {
+      "2019": {
+        "total": 4,
+        "months of data": 6,
+        "per month": 0.7,
+        "partial year": true
+      },
+      "2020": {
+        "total": 9,
+        "months of data": 12,
+        "per month": 0.8,
+        "partial year": false
+      },
+      "2021": {
+        "total": 6,
+        "months of data": 12,
+        "per month": 0.5,
+        "partial year": false
+      },
+      "2022": {
+        "total": 8,
+        "months of data": 12,
+        "per month": 0.7,
+        "partial year": false
+      },
+      "2023": {
+        "total": 8,
+        "months of data": 12,
+        "per month": 0.7,
+        "partial year": false
+      },
+      "2024": {
+        "total": 5,
+        "months of data": 5,
+        "per month": 1.0,
+        "partial year": true
+      }
+    },
+    "% staying longer than typical by age group": {
+      "60-74": 57.1,
+      "30-44": 45.5,
+      "18-29": 28.6,
+      "45-59": 25.0,
+      "75+": 14.3
+    },
+    "billing per day outliers": {
+      "comparison used in this export": "Same stay length",
+      "count with each comparison": {
+        "Same stay length": 0,
+        "Same condition": 3,
+        "All patients": 3
+      }
+    }
+  }
+}

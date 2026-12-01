@@ -1,0 +1,39 @@
+DATA QUALITY REPORT
+==================================================
+File: data/healthcare_dataset.csv
+Rows in file: 499   Loaded: 499   Duplicates skipped: 0
+
+Records with no invalid values: 498 (99.8%)
+Average column completeness:   100.0%
+
+1. COMPLETENESS (usable values per column)
+   Name                  499/499  100.0%
+   Age                   499/499  100.0%
+   Gender                499/499  100.0%
+   Blood Type            499/499  100.0%
+   Medical Condition     499/499  100.0%
+   Date of Admission     499/499  100.0%
+   Doctor                499/499  100.0%
+   Hospital              499/499  100.0%
+   Insurance Provider    499/499  100.0%
+   Billing Amount        498/499   99.8%  <-- check
+   Room Number           499/499  100.0%
+   Admission Type        499/499  100.0%
+   Discharge Date        499/499  100.0%
+   Medication            499/499  100.0%
+   Test Results          499/499  100.0%
+
+2. VALIDITY (values that couldn't be used)
+   Billing Amount       1
+
+   Formatting automatically fixed:
+   Name                 498
+   Hospital             128
+
+3. UNIQUENESS (names appearing more than once)
+   Michael Smith: P0162, P0236 - different people (gender/blood type differ)
+
+4. CONSISTENCY
+   Same room + hospital at the same time: 0
+   Unusual billing per day (IQR outliers): 41
+     (flagged for checking - not necessarily errors)

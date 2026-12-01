@@ -1,0 +1,35 @@
+HEALTHCARE DASHBOARD - EXPORT INFORMATION
+==================================================
+Exported:          23/11/2026 16:10
+Source file:       data/healthcare_dataset.csv
+Filters used:      Condition: Cancer | Gender: Male
+Records exported:  40 of 499
+Names removed:     Yes
+
+This data is synthetic. Results are patterns in this dataset only - they are not medical advice or medical conclusions.
+
+FILES
+  export_info.txt              this file
+  records.csv                  40 patient records, one per row
+  summary.json                 all statistics, structured (for other programs)
+  summary.txt                  the same statistics, easy to read
+  outliers.csv                 0 billing-per-day outlier(s) (same stay length)
+  data_quality.txt             data quality report for the whole file
+  charts_overview.png          Overview charts for the selection
+  charts_length_of_stay.png    Length of Stay charts for the selection
+  charts_billing.png           Billing charts for the selection
+  charts_admissions.png        Admissions charts for the selection
+
+NOTES
+  - Money is in GBP with no currency sign, so spreadsheets treat it as a number.
+  - Dates are dd/mm/yyyy. Empty cells mean the value was missing or invalid.
+  - Length of Stay = Discharge Date - Date of Admission.
+  - Billing per Day = Billing Amount / Length of Stay (same-day stays count as 1 day).
+  - Relative Stay Index = Length of Stay / median stay for patients with the same
+    condition and admission type. 1.0 = typical, 2.0 = twice as long.
+    Below 0.75 = shorter than typical, above 1.25 = longer than typical.
+  - Outliers use the IQR rule (below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR).
+    They are flagged for checking and are not necessarily errors.
+  - Patient and doctor names were removed and replaced by the Patient ID.
+    This is pseudonymised, not fully anonymous: dates, hospital and age
+    together could still identify someone if this were real patient data.

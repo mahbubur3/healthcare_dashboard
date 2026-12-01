@@ -1,0 +1,119 @@
+SUMMARY STATISTICS
+==================================================
+Filters: Condition: Cancer | Gender: Male
+This data is synthetic. Results are patterns in this dataset only - they are not medical advice or medical conclusions.
+
+RECORD COUNTS
+    records                                40
+    complete records                       40
+
+AGE
+    count                                  40
+    mean                                   50.80
+    median                                 50.00
+    min                                    18
+    max                                    85
+    range                                  67
+    std dev                                20.86
+    mode                                   43
+
+LENGTH OF STAY (DAYS)
+    count                                  40
+    mean                                   14.95
+    median                                 13.00
+    min                                    2
+    max                                    28
+    range                                  26
+    std dev                                7.79
+
+BILLING (GBP)
+    count                                  40
+    mean                                   26,267.27
+    median                                 26,777.51
+    min                                    1,586.48
+    max                                    50,332.93
+    range                                  48,746.45
+    std dev                                15,054.57
+    total                                  1,050,690.95
+    missing                                0
+
+PATIENTS BY CONDITION
+    Cancer                                 40
+
+PATIENTS BY ADMISSION TYPE
+    Elective                               18
+    Urgent                                 12
+    Emergency                              10
+
+PATIENTS BY GENDER
+    Male                                   40
+
+TEST RESULTS (%)
+    Abnormal                               40.00
+    Normal                                 37.50
+    Inconclusive                           22.50
+
+ABNORMAL TEST RESULTS BY CONDITION (%)
+    Cancer                                 40.00
+
+AVERAGE STAY BY CONDITION (DAYS)
+    Cancer                                 14.95
+
+AVERAGE BILL BY CONDITION (GBP)
+    Cancer                                 26,267.27
+
+AVERAGE BILL PER DAY BY CONDITION (GBP)
+    Cancer                                 2,401.21
+
+ADMISSIONS PER MONTH BY YEAR
+
+  2019
+      total                                  4
+      months of data                         6
+      per month                              0.70
+      partial year                           True
+
+  2020
+      total                                  9
+      months of data                         12
+      per month                              0.80
+      partial year                           False
+
+  2021
+      total                                  6
+      months of data                         12
+      per month                              0.50
+      partial year                           False
+
+  2022
+      total                                  8
+      months of data                         12
+      per month                              0.70
+      partial year                           False
+
+  2023
+      total                                  8
+      months of data                         12
+      per month                              0.70
+      partial year                           False
+
+  2024
+      total                                  5
+      months of data                         5
+      per month                              1.00
+      partial year                           True
+
+% STAYING LONGER THAN TYPICAL BY AGE GROUP
+    60-74                                  57.10
+    30-44                                  45.50
+    18-29                                  28.60
+    45-59                                  25.00
+    75+                                    14.30
+
+BILLING PER DAY OUTLIERS
+    comparison used in this export         Same stay length
+
+  count with each comparison
+      Same stay length                       0
+      Same condition                         3
+      All patients                           3
