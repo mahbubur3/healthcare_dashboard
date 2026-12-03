@@ -5,7 +5,6 @@ from tkinter.scrolledtext import ScrolledText
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 import charts
-import exporter
 import filters
 from data_loader import load_dataset, DEFAULT_FILE, format_money, format_date
 from analysis import (age_stats, billing_stats, frequency, search_patients, parse_age_input, percent)
@@ -28,9 +27,9 @@ OUTLIER_COLUMNS = [
 ]
 
 
-#  small helpers (no tkinter, so they can be tested) 
+# small helpers-no tkinter, so they can be tested
+
 def display_value(column, value):
-    """Turns a record value into text for the tables."""
     if value is None:
         return "n/a"
     if column in ["Billing Amount", "Billing per Day", "Limit"]:
@@ -41,8 +40,7 @@ def display_value(column, value):
 
 
 def build_summary_text(all_records, filtered):
-    lines = ["NOTE: synthetic data. Results are patterns in this",
-             "dataset, not medical conclusions.", ""]
+    lines = ["NOTE: synthetic data. Results are patterns in this", "dataset, not medical conclusions.", ""]
     lines.append(f"Showing {len(filtered)} of {len(all_records)} records")
     if not filtered:
         lines.append("")
@@ -102,8 +100,9 @@ def patient_details_text(record):
     return "\n".join(lines)
 
 
-#the dashboard window
+# THE DASHBOARD WINDOW
 class HealthcareDashboard:
+
     def __init__(self, root):
         self.root = root
         self.root.title(APP_TITLE)
@@ -111,7 +110,7 @@ class HealthcareDashboard:
         self.root.minsize(1000, 680)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
-        #datas
+        # the data
         self.all_records = []
         self.filtered = []
         self.issues = []
@@ -120,6 +119,7 @@ class HealthcareDashboard:
         self.sort_column = None
         self.sort_reverse = False
 
+        # tkinter variables
         self.filter_vars = {}
         self.filter_boxes = {}
         self.start_var = tk.StringVar()
@@ -137,12 +137,11 @@ class HealthcareDashboard:
 
         self.load_file(DEFAULT_FILE, first_time=True)
 
-    # preparing the window
+    #building the window
     def build_menu(self):
         menu_bar = tk.Menu(self.root)
         file_menu = tk.Menu(menu_bar, tearoff=0)
         file_menu.add_command(label="Open CSV...", command=self.open_file)
-        file_menu.add_command(label="Export results...", command=self.open_export_dialog)
         file_menu.add_separator()
         file_menu.add_command(label="Exit", command=self.close)
         menu_bar.add_cascade(label="File", menu=file_menu)
@@ -181,8 +180,6 @@ class HealthcareDashboard:
             row=1, column=column + 2, padx=(10, 3))
         ttk.Button(bar, text="Reset", command=self.reset_filters).grid(
             row=1, column=column + 3, padx=3)
-        ttk.Button(bar, text="Export...", command=self.open_export_dialog).grid(
-            row=1, column=column + 4, padx=(10, 3))
 
     def build_status_bar(self):
         bar = ttk.Frame(self.root, relief="sunken", padding=(6, 2))
@@ -196,8 +193,14 @@ class HealthcareDashboard:
 
         overview = ttk.Frame(self.tabs)
         self.tabs.add(overview, text="Overview")
-        self.summary_box = ScrolledText(overview, width=40, font=("Courier", 9), wrap="word")
+        self.summary_box = ScrolledText(
+            overview,
+            width=40,
+            font=("Menlo", 10),  # <-- Change font name, size, or add "bold" / "italic"
+            wrap="word"
+        )
         self.summary_box.pack(side="left", fill="y", padx=(0, 6))
+        # self.summary_box = ScrolledText(overview, width=40, font=("Courier", 9), wrap="word")
         chart_frame = ttk.Frame(overview)
         chart_frame.pack(side="left", fill="both", expand=True)
         self.make_chart_area(chart_frame, "Overview")
@@ -223,7 +226,7 @@ class HealthcareDashboard:
 
     def make_outlier_choice(self, parent):
         frame = ttk.Frame(parent)
-        ttk.Label(frame, text="Find billing-per-day outliers by comparing with:").pack(side="left")
+        ttk.Label(frame, text="Find billing per day outliers by comparing with:").pack(side="left")
         for mode in charts.OUTLIER_MODES:
             ttk.Radiobutton(frame, text=mode, value=mode, variable=self.outlier_mode,
                             command=self.outlier_mode_changed).pack(side="left", padx=6)
@@ -246,6 +249,7 @@ class HealthcareDashboard:
     def build_search_tab(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="Patient Search")
+
         form = ttk.LabelFrame(tab, text="Search (within the current filters)", padding=6)
         form.pack(fill="x")
         self.search_vars = {}
@@ -267,17 +271,19 @@ class HealthcareDashboard:
         for name, width in SEARCH_COLUMNS:
             self.search_tree.heading(name, command=lambda c=name: self.sort_results(c))
         self.search_tree.bind("<Double-1>", self.show_patient)
-        ttk.Label(tab, text="Click a column heading to sort. Double-click a row for full details."
+        ttk.Label(tab, text="Click a column heading to sort. Double click row for full details."
                   ).pack(anchor="w", pady=(4, 0))
 
     def build_quality_tab(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="Data Quality")
+
         left = ttk.Frame(tab)
         left.pack(side="left", fill="y")
         ttk.Label(left, text="Data quality report (whole file)").pack(anchor="w")
         self.quality_box = ScrolledText(left, width=62, font=("Courier", 9))
         self.quality_box.pack(fill="y", expand=True)
+
         right = ttk.Frame(tab, padding=(10, 0, 0, 0))
         right.pack(side="left", fill="both", expand=True)
         self.make_outlier_choice(right).pack(fill="x")
@@ -287,7 +293,7 @@ class HealthcareDashboard:
         ttk.Label(right, text="Outliers are flagged for checking - they are not deleted "
                               "and are not necessarily errors.").pack(anchor="w", pady=(4, 0))
 
-    #  loading the data 
+    #load data
     def load_file(self, path, first_time=False):
         try:
             records, issues, info = load_dataset(path)
@@ -297,8 +303,6 @@ class HealthcareDashboard:
                 self.open_file()
             return
         except (ValueError, csv.Error, OSError) as error:
-            # ValueError = my own checks (empty file, missing columns...)
-            # csv.Error = badly broken CSV, OSError = e.g. no permission
             messagebox.showerror("Could not load file", str(error))
             return
 
@@ -326,7 +330,7 @@ class HealthcareDashboard:
         for label, column in filters.FILTER_COLUMNS.items():
             self.filter_boxes[label]["values"] = filters.get_filter_options(self.all_records, column)
 
-    #  filtering 
+    # filters
     def current_choices(self):
         return {label: var.get() for label, var in self.filter_vars.items()}
 
@@ -350,7 +354,7 @@ class HealthcareDashboard:
         return filters.describe_filters(self.current_choices(), self.start_var.get(),
                                         self.end_var.get())
 
-    #  updating what in the screen
+    # update
     def refresh_everything(self):
         description = self.describe_current_filters()
         self.status_var.set(f"Showing {len(self.filtered)} of {len(self.all_records)} records"
@@ -368,8 +372,10 @@ class HealthcareDashboard:
             canvas.draw_idle()
 
     def outlier_mode_changed(self):
+        # only the billing charts and outlier table depend on this
         fig, canvas = self.figures["Billing"]
-        charts.draw_page(fig, "Billing", self.filtered, self.outlier_mode.get(), self.describe_current_filters())
+        charts.draw_page(fig, "Billing", self.filtered, self.outlier_mode.get(),
+                         self.describe_current_filters())
         canvas.draw_idle()
         self.show_outliers()
 
@@ -404,7 +410,7 @@ class HealthcareDashboard:
         self.outlier_count.set(f"{len(found)} outlier(s) in the current selection "
                                f"(compared with: {mode.lower()}), most unusual first")
 
-    #  search the patient
+    #search patient
     def run_search(self, quiet=False):
         """quiet=True is used when the filters change - it re-runs the last
         search without showing error pop-ups."""
@@ -453,80 +459,7 @@ class HealthcareDashboard:
                 messagebox.showinfo(f"Patient {patient_id}", patient_details_text(record))
                 return
 
-    #export
-    def open_export_dialog(self):
-        if not self.filtered:
-            messagebox.showerror("Nothing to export", "There are no records to export - the filters match nothing.")
-            return
-
-        dialog = tk.Toplevel(self.root)
-        dialog.title("Export results")
-        dialog.transient(self.root)
-        dialog.grab_set()
-
-        frame = ttk.Frame(dialog, padding=12)
-        frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text=f"Exporting {len(self.filtered)} of {len(self.all_records)} records",
-                  font=("TkDefaultFont", 10, "bold")).pack(anchor="w")
-        ttk.Label(frame, text=f"Filters: {self.describe_current_filters()}").pack(anchor="w", pady=(0, 8))
-
-        option_vars = {}
-        for key, label in exporter.EXPORT_OPTIONS.items():
-            var = tk.BooleanVar(value=True)
-            ttk.Checkbutton(frame, text=label, variable=var).pack(anchor="w")
-            option_vars[key] = var
-        ttk.Label(frame, text=f"(outliers use the current comparison: "
-                              f"{self.outlier_mode.get().lower()})").pack(anchor="w", padx=20)
-
-        ttk.Separator(frame).pack(fill="x", pady=8)
-        remove_names = tk.BooleanVar(value=True)
-        ttk.Checkbutton(frame, text="Remove patient and doctor names (recommended)",
-                        variable=remove_names).pack(anchor="w")
-
-        buttons = ttk.Frame(frame)
-        buttons.pack(fill="x", pady=(12, 0))
-        ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right")
-        ttk.Button(buttons, text="Choose folder and export",
-                   command=lambda: self.do_export(dialog, option_vars, remove_names)
-                   ).pack(side="right", padx=6)
-
-    def do_export(self, dialog, option_vars, remove_names):
-        options = [key for key, var in option_vars.items() if var.get()]
-        if not options:
-            messagebox.showerror("Nothing selected", "Please tick at least one thing to export.", parent=dialog)
-            return
-
-        if not remove_names.get():
-            ok = messagebox.askyesno("Export names?", "The export will contain patient and doctor names.\n"
-                                     "Only do this if you really need them.\n\nContinue?",
-                                     parent=dialog)
-            if not ok:
-                return
-
-        folder = filedialog.askdirectory(title="Choose where to save the export", parent=dialog)
-        if not folder:
-            return
-
-        try:
-            export_folder, files = exporter.export_results(
-                self.filtered, self.all_records, self.issues, self.info, folder, options,
-                remove_names=remove_names.get(), filters_text=self.describe_current_filters(),
-                outlier_mode=self.outlier_mode.get())
-        except ValueError as error:
-            messagebox.showerror("Could not export", str(error), parent=dialog)
-            return
-        except OSError as error:
-            messagebox.showerror("Could not save files",
-                                 f"{error}\n\nTry choosing a different folder.", parent=dialog)
-            return
-
-        dialog.destroy()
-        file_list = "\n".join("  " + name for name, description in files)
-        messagebox.showinfo("Export complete",
-                            f"Saved {len(files)} files to:\n{export_folder}\n\n{file_list}")
-
-    #  other 
-
+    # others
     def show_about(self):
         messagebox.showinfo("About", f"{APP_TITLE}\n\n"
                             "Analyses a synthetic healthcare dataset.\n"
