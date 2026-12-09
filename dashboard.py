@@ -5,6 +5,7 @@ from tkinter.scrolledtext import ScrolledText
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 import charts
+import exporter
 import filters
 from data_loader import load_dataset, DEFAULT_FILE, format_money, format_date
 from analysis import (age_stats, billing_stats, frequency, search_patients, parse_age_input, percent)
@@ -180,6 +181,8 @@ class HealthcareDashboard:
             row=1, column=column + 2, padx=(10, 3))
         ttk.Button(bar, text="Reset", command=self.reset_filters).grid(
             row=1, column=column + 3, padx=3)
+        ttk.Button(bar, text="Export", command=self.open_export_dialog).grid(
+            row=1, column=column + 4, padx=(10, 3))
 
     def build_status_bar(self):
         bar = ttk.Frame(self.root, relief="sunken", padding=(6, 2))
@@ -458,6 +461,74 @@ class HealthcareDashboard:
             if record["Patient ID"] == patient_id:
                 messagebox.showinfo(f"Patient {patient_id}", patient_details_text(record))
                 return
+
+    # export
+    def open_export_dialog(self):
+        if not self.filtered:
+            messagebox.showwarning("Nothing to export", "No records match the current filters.\n"
+                                   "Change or reset the filters first.")
+            return
+
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Export results")
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        frame = ttk.Frame(dialog, padding=12)
+        frame.pack(fill="both", expand=True)
+
+        ttk.Label(frame, text=f"Exporting {len(self.filtered)} of {len(self.all_records)} records").pack(anchor="w")
+        ttk.Label(frame, text=f"Filters: {self.describe_current_filters()}").pack(anchor="w", pady=(0, 8))
+
+        box = ttk.LabelFrame(frame, text="What to export", padding=6)
+        box.pack(fill="x")
+        ticks = {}
+        for option, label in exporter.EXPORT_OPTIONS.items():
+            var = tk.BooleanVar(value=True)
+            ttk.Checkbutton(box, text=label, variable=var).pack(anchor="w")
+            ticks[option] = var
+
+        remove_names = tk.BooleanVar(value=True)
+        ttk.Checkbutton(frame, text="Remove patient and doctor names (recommended)", variable=remove_names).pack(anchor="w", pady=(8, 0))
+
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x", pady=(12, 0))
+        ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right")
+        ttk.Button(buttons, text="Choose folder and export", command=lambda: self.run_export(dialog, ticks, remove_names)).pack(side="right", padx=6)
+        dialog.grab_set()
+
+    def run_export(self, dialog, ticks, remove_names_var):
+        options = [option for option, var in ticks.items() if var.get()]
+        if not options:
+            messagebox.showerror("Nothing selected", "Please tick at least one thing to export.", parent=dialog)
+            return
+
+        remove_names = remove_names_var.get()
+        if not remove_names:
+            keep = messagebox.askyesno(
+                "Export names?",
+                "The export will contain patient and doctor names.\n"
+                "Don't share these files. Export with names?",
+                icon="warning", parent=dialog)
+            if not keep:
+                return
+
+        parent_folder = filedialog.askdirectory(title="Choose where to save the export",
+                                                parent=dialog)
+        if not parent_folder:
+            return   # user pressed cancel
+
+        try:
+            folder, files = exporter.export_results(
+                self.filtered, self.all_records, self.issues, self.info, parent_folder, options,
+                remove_names=remove_names, filters_text=self.describe_current_filters(),
+                outlier_mode=self.outlier_mode.get())
+        except (ValueError, OSError) as error:
+            messagebox.showerror("Export failed", str(error), parent=dialog)
+            return
+
+        dialog.destroy()
+        names = "\n".join("  " + name for name, description in files)
+        messagebox.showinfo("Export complete", f"Saved {len(files)} files to:\n{folder}\n\n{names}")
 
     # others
     def show_about(self):
